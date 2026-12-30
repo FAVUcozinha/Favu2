@@ -370,6 +370,9 @@ function prepararPreviaAoVivo() {
                     aviso.style.display = 'flex'; aviso.classList.add('show');
                 } else { aviso.classList.remove('show'); aviso.style.display = 'none'; }
             }
+            const fda = document.getElementById('favu-fora-do-ar');
+            if (abrir === 'fora') { if (!fda) mostrarCardapioForaDoAr([{ id: 'padrao', nome: (window.__cardapioAtual || {}).nome || 'Cardápio padrão' }]); }
+            else if (fda) { fda.remove(); document.body.classList.remove('fda-aberto'); }
             const menu = document.getElementById('side-menu');
             if (menu) menu.classList.toggle('active', abrir === 'menu');
             const about = document.getElementById('aboutModal');
@@ -541,7 +544,7 @@ async function carregarDadosSite(id) {
 
 // Textos do cardápio editáveis no painel (Layout > Cardápio).
 window.__textosCardapio = { tituloResumo: 'RESUMO DO PEDIDO', botaoFazerPedido: 'FAZER PEDIDO', tituloInfo: 'INFORMAÇÕES DO PEDIDO', botaoConfirmar: 'CONFIRMAR PEDIDO', saudacaoWhatsapp: 'Olá, Favu!\nGostaria de encomendar os itens abaixo:',
-    tituloCupom: '', phCupom: '', botaoAplicar: '', rotuloNome: '', phNome: '', rotuloTelefone: '', phTelefone: '', rotuloData: '', rotuloHorario: '', rotuloPagamento: '', rotuloObs: '', phObs: '', botaoEditar: '', botaoAdicionar: '',
+    foraT: '', foraM: '', foraV: '', tituloCupom: '', phCupom: '', botaoAplicar: '', rotuloNome: '', phNome: '', rotuloTelefone: '', phTelefone: '', rotuloData: '', rotuloHorario: '', rotuloPagamento: '', rotuloObs: '', phObs: '', botaoEditar: '', botaoAdicionar: '',
     // 2026-12-02: barra do carrinho e títulos das colunas (computador / celular).
     chavePix: 'favucozinha@gmail.com', rotuloBarraCarrinho: 'Ver pedido', cabItem: 'ITEM', cabTamanho: 'Tamanho', cabTamanhoCel: 'TAM.', cabMinimo: 'Mínimo', cabMinimoCel: 'MÍN.', cabUnidade: 'Unidade', cabUnidadeCel: 'UNID.', cabQuantidade: 'Quantidade', cabQuantidadeCel: 'QTD' };
 // Escreve os títulos das colunas com os textos do painel (tabelas já montadas e as próximas).
@@ -572,6 +575,7 @@ function aplicarConteudoCardapio(cardapio, inicio) {
     const texto = (sel, v) => { const el = document.querySelector(sel); if (el && v) el.textContent = v; };
     const dentro = (sel, v) => { const el = document.querySelector(sel); if (el && v) el.setAttribute('placeholder', v); };
     texto('#popup-resumo h2', T.tituloResumo); texto('#popup-pedido h2', T.tituloInfo); texto('#popup-pedido .btn-primary-large', T.botaoConfirmar);
+    textosForaDoAr();
     texto('#cupom-container strong', T.tituloCupom); dentro('#cupom-input', T.phCupom); texto('#apply-cupom-btn', T.botaoAplicar);
     texto('#popup-pedido label[for="nome"]', T.rotuloNome); dentro('#nome', T.phNome);
     texto('#popup-pedido label[for="telefone"]', T.rotuloTelefone); dentro('#telefone', T.phTelefone);
@@ -2643,6 +2647,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 });
 
 // 2026-12-09: tela "Cardápio fora do ar" (no visual do site), com os cardápios disponíveis agora.
+// Textos do aviso, editáveis no painel (Layout > Cardápio > Fora do ar).
+function textosForaDoAr() {
+    const el = document.getElementById('favu-fora-do-ar'), T = window.__textosCardapio || {}; if (!el) return;
+    if (T.foraT) el.querySelector('h1').textContent = T.foraT;
+    if (T.foraM) el.querySelector('p').textContent = el.querySelector('.fda-bt') ? T.foraM : T.foraM.replace(/\s*Veja o que está disponível agora:?\s*$/i, '');
+    if (T.foraV) el.querySelector('.fda-inicio').textContent = T.foraV;
+}
 function mostrarCardapioForaDoAr(disp) {
     const esc = v => String(v ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     const pagina = location.pathname.split('/').pop() || 'pedido.html';
@@ -2670,6 +2681,7 @@ function mostrarCardapioForaDoAr(disp) {
         document.head.appendChild(st);
         document.body.appendChild(el);
         document.body.classList.add('fda-aberto');
+        textosForaDoAr();
     };
     if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
 }

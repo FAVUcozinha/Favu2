@@ -10,6 +10,8 @@
     src: url('fonts/Cocogoose-Pro-Darkmode-trial.ttf') format('truetype');
     font-display: swap;
 }
+/* a Cocogoose não tem números: eles vêm desta */
+@font-face { font-family: 'Cocogoose'; src: url('fonts/numeros-titulo.woff2') format('woff2'); font-display: swap; unicode-range: U+25,U+30-39; }
 
 /* --- Variáveis --- */
 :root {
